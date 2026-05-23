@@ -1,0 +1,76 @@
+<div class="mission-container">
+  <!-- Left Panel: Form -->
+  <aside class="form-panel">
+    <header>
+      <h1>Generador de Misiones</h1>
+      <p>Configure los detalles del pergamino oficial. El documento se generará en tiempo real.</p>
+    </header>
+
+    <form [formGroup]="missionForm" class="mission-form">
+      <!-- Código de Misión -->
+      <div class="form-group">
+        <label for="code">Código de Misión</label>
+        <input id="code" type="text" formControlName="code" placeholder="M-001" />
+        <div class="error" *ngIf="missionForm.get('code')?.invalid && missionForm.get('code')?.touched">
+          El código debe empezar por M- y tener 3-4 números.
+        </div>
+      </div>
+
+      <!-- Rango -->
+      <div class="form-group">
+        <label for="rank">Nivel de Confidencialidad (Rango)</label>
+        <select id="rank" formControlName="rank">
+          <option value="S">Rango S (Máxima Seguridad)</option>
+          <option value="A">Rango A (Alta Importancia)</option>
+          <option value="B">Rango B (Estándar)</option>
+          <option value="C">Rango C (Rutina)</option>
+        </select>
+        <div class="info" *ngIf="missionForm.get('rank')?.value === 'S'">
+          <small>★ Rango S requiere sello oficial en el documento.</small>
+        </div>
+      </div>
+
+      <!-- Agente Encargado -->
+      <div class="form-group">
+        <label for="agent">Agente Asignado</label>
+        <input id="agent" type="text" formControlName="agent" placeholder="Nombre del agente" />
+        <div class="error" *ngIf="missionForm.get('agent')?.invalid && missionForm.get('agent')?.touched">
+          Se requiere un nombre de agente válido.
+        </div>
+      </div>
+
+      <!-- Descripción -->
+      <div class="form-group">
+        <label for="description">Objetivo de la Misión</label>
+        <textarea id="description" formControlName="description" rows="6" placeholder="Detalle los objetivos a cumplir..."></textarea>
+        <div class="error" *ngIf="missionForm.get('description')?.invalid && missionForm.get('description')?.touched">
+          La descripción es demasiado corta (mínimo 20 caracteres).
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button type="button" class="btn-primary" (click)="downloadPdf()" [disabled]="missionForm.invalid">
+          Generar y Descargar PDF
+        </button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- Right Panel: PDF Preview -->
+  <main class="preview-panel">
+    <div class="preview-header">
+      <h2>Previsualización en Directo</h2>
+      <span class="badge" [class.valid]="missionForm.valid" [class.invalid]="missionForm.invalid">
+        {{ missionForm.valid ? 'Listo para expedir' : 'Faltan datos' }}
+      </span>
+    </div>
+    
+    <div class="iframe-container">
+      <iframe *ngIf="previewUrl" [src]="previewUrl" title="Previsualización PDF"></iframe>
+      <div class="loading-overlay" *ngIf="!previewUrl">
+        <p>Generando documento...</p>
+      </div>
+    </div>
+  </main>
+</div>
